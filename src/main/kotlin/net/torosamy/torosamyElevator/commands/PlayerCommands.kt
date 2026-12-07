@@ -9,10 +9,10 @@ import org.incendo.cloud.annotations.CommandDescription
 import org.incendo.cloud.annotations.Permission
 
 class PlayerCommands {
-    @Command(value = "te toggle", requiredSender = Player::class)
+    @Command(value = "elevator toggle")
     @Permission("torosamyElevator.toggle")
     @CommandDescription("切换自己的状态")
-    fun changeStatus(sender: CommandSender) {
+    fun changeStatus(sender: Player) {
         if(ConfigUtil.mainConfig.disablePlayers.contains(sender.name)) {
             ConfigUtil.mainConfig.disablePlayers.remove(sender.name)
             sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.toggleOpen))

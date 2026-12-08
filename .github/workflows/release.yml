@@ -1,0 +1,91 @@
+name: Release
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - '**.md'
+      - '.github/**'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '强制版本号（如 1.0.0，需先删除同名 tag）；留空则自动计算'
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+
+env:
+  PLUGIN: TorosamyElevator
+  OWNER: ToroSamy
+  PARENT_DIR: torosamy-maven-parent
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout plugin
+        uses: actions/checkout@v4
+        with:
+          path: ${{ env.PLUGIN }}
+          fetch-depth: 0
+
+      - name: Checkout parent POM
+        uses: actions/checkout@v4
+        with:
+          repository: ToroSamy/torosamy-maven-parent
+          path: torosamy-maven-parent
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: ${{ env.PLUGIN }}/pom.xml
+
+
+      - name: Resolve upstream plugins
+        run: bash "${PLUGIN}/.github/scripts/resolve-upstreams.sh"
+
+      - name: Compute version
+        id: version
+        working-directory: ${{ env.PLUGIN }}
+        env:
+          FORCE_VERSION: ${{ inputs.version }}
+        run: bash .github/scripts/next-version.sh
+
+      - name: Build
+        if: steps.version.outputs.skip != 'true'
+        run: mvn -B -ntp -f "${PLUGIN}/pom.xml" -Drevision=${{ steps.version.outputs.version }} ${UPSTREAM_ARGS} clean package
+
+      - name: Publish release
+        if: steps.version.outputs.skip != 'true'
+        working-directory: ${{ env.PLUGIN }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          PREVIOUS_TAG: ${{ steps.version.outputs.previous_tag }}
+        run: |
+          jar="target/${PLUGIN}-${VERSION}.jar"
+          if [ ! -f "$jar" ]; then
+            echo "::error::找不到构建产物 $jar"
+            ls -l target
+            exit 1
+          fi
+          args=(--title "v${VERSION}" --generate-notes --target "$GITHUB_SHA")
+          if [ -n "$PREVIOUS_TAG" ]; then
+            args+=(--notes-start-tag "v${PREVIOUS_TAG}")
+          fi
+          gh release create "v${VERSION}" "$jar" "${args[@]}"
+
+          if [ -n "${UPSTREAM_SUMMARY}" ]; then
+            body=$(gh release view "v${VERSION}" --json body -q .body)
+            printf '%s\n\n---\n\nBuilt with: %s\n' "$body" "${UPSTREAM_SUMMARY}" > notes.md
+            gh release edit "v${VERSION}" --notes-file notes.md
+          fi

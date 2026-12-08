@@ -36,10 +36,6 @@ toggle-open: "&b[服务器娘]&a成功 &e开启 &a方块电梯喵~"
 toggle-close: "&b[服务器娘]&a成功 &e关闭 &a方块电梯喵~"
 ```
 
-## Contact Author
-
-- qq: 1364596766
-- website: https://www.torosamy.net
 
 ## License
 

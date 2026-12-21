@@ -5,11 +5,9 @@ import net.torosamy.torosamyElevator.listener.DownElevatorListener
 import net.torosamy.torosamyElevator.listener.UpElevatorListener
 
 
-class ListenerUtil {
-    companion object{
-        fun registerListener() {
-            TorosamyElevator.plugin.server.pluginManager.registerEvents(DownElevatorListener(),TorosamyElevator.plugin)
-            TorosamyElevator.plugin.server.pluginManager.registerEvents(UpElevatorListener(),TorosamyElevator.plugin)
-        }
+object ListenerUtil {
+    fun registerListener() {
+        TorosamyElevator.getInstance().server.pluginManager.registerEvents(DownElevatorListener(),TorosamyElevator.getInstance())
+        TorosamyElevator.getInstance().server.pluginManager.registerEvents(UpElevatorListener(),TorosamyElevator.getInstance())
     }
 }

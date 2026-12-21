@@ -2,9 +2,8 @@ package net.torosamy.torosamyElevator.commands
 
 import com.bekvon.bukkit.residence.protection.FlagPermissions
 import net.torosamy.torosamyCore.utils.MessageUtil
-import net.torosamy.torosamyElevator.TorosamyElevator.Companion.residenceEnabled
+import net.torosamy.torosamyElevator.TorosamyElevator
 import net.torosamy.torosamyElevator.utils.ConfigUtil
-import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 import org.incendo.cloud.annotations.Command
 import org.incendo.cloud.annotations.CommandDescription
@@ -17,9 +16,9 @@ class AdminCommands {
     @CommandDescription("重载TorosamyElevator配置文件")
     fun reloadConfig(sender: CommandSender) {
         ConfigUtil.reloadConfig()
-        if(residenceEnabled) {
-            FlagPermissions.addFlag("torosamyelevator")
+        if(TorosamyElevator.getInstance().residence()) {
+            FlagPermissions.addFlag("TorosamyElevator")
         }
-        sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.reloadMessage))
+        sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.reloadMessage))
     }
 }

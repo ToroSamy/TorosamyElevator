@@ -2,7 +2,6 @@ package net.torosamy.torosamyElevator.commands
 
 import net.torosamy.torosamyCore.utils.MessageUtil
 import net.torosamy.torosamyElevator.utils.ConfigUtil
-import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import org.incendo.cloud.annotations.Command
 import org.incendo.cloud.annotations.CommandDescription
@@ -15,10 +14,10 @@ class PlayerCommands {
     fun changeStatus(sender: Player) {
         if(ConfigUtil.mainConfig.disablePlayers.contains(sender.name)) {
             ConfigUtil.mainConfig.disablePlayers.remove(sender.name)
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.toggleOpen))
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.toggleOpen))
             return
         }
         ConfigUtil.mainConfig.disablePlayers.add(sender.name)
-        sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.toggleClose))
+        sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.toggleClose))
     }
 }

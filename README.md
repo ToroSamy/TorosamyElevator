@@ -150,59 +150,6 @@ toggle-close: "&b[服务器娘]&a成功 &e关闭 &a方块电梯喵~"
 **Q：权限给了却没生效？**
 确认权限节点大小写：插件使用的是 `torosamyElevator.*`（大写 E），与 `torosamybind.*`、`torosamypoints.*` 等小写风格不同。
 
-## 构建
-
-需要 JDK 25 与 Maven 3.9+。本插件继承父 POM `net.torosamy:torosamy-maven-parent`，通过 `<relativePath>../torosamy-maven-parent/pom.xml</relativePath>` 解析，因此本地要求 [torosamy-maven-parent](https://github.com/ToroSamy/torosamy-maven-parent) 与本仓库目录并列。
-
-推荐用父 POM 仓库提供的脚本构建，行为与 CI 一致（自动使用 TorosamyCore 的最新发布版本）：
-
-```powershell
-.\..\torosamy-maven-parent\tools\build-local.ps1
-```
-
-也可以直接调用 Maven（此时使用父 POM 里声明的 Core、Residence 版本，需本地仓库可用）：
-
-```bash
-mvn -B -ntp package
-```
-
-产物为 `target/TorosamyElevator-<version>.jar`。版本号由 `${revision}` 决定：本地不传参数时使用父 POM 中的 `TorosamyElevator.version`，CI 发布时会传入真实版本号，因此本地无需手动改版本：
-
-```bash
-mvn -B -ntp -Drevision=1.2.3 package   # 产物为 TorosamyElevator-1.2.3.jar
-```
-
-`Residence` 以 `provided` 范围参与编译，不会被打进插件 jar，运行时由服务端提供。
-
-## 发布流程
-
-推送到 `main` 即由 GitHub Actions 自动发布，不需要手动改版本号、打 tag，也不需要 GitHub Packages 或任何 secret：
-
-1. 检出本仓库、[TorosamyCore](https://github.com/ToroSamy/TorosamyCore) 与 [torosamy-maven-parent](https://github.com/ToroSamy/torosamy-maven-parent)，取 Core「已发布最高 tag」与父 POM 声明版本中较新的那个。
-2. 用该版本号从源码构建并安装 `TorosamyCore`。
-3. `.github/scripts/next-version.sh` 计算本次要发布的版本号。
-4. `mvn -Drevision=<version> package` 构建本插件。
-5. 创建 `v<version>` tag 与 GitHub Release，并附带 `TorosamyElevator-<version>.jar`。
-
-上游发版即自动跟随：Core 发布新 tag 后，本插件下次构建会自动使用该版本，本仓库不需要改任何文件。
-
-各插件依赖的版本、`plugin.yml` 公共文本、Maven 仓库配置都集中在 [torosamy-maven-parent 的 `pom.xml`](https://github.com/ToroSamy/torosamy-maven-parent/blob/main/pom.xml)，改那一处即可对整个生态生效。
-
-版本号规则（与提交标题是否规范无关，不规范时按 patch 处理）：
-
-| 情况 | 版本变化 |
-| --- | --- |
-| 仓库还没有 `v*` tag | `1.0.0` |
-| 提交中出现 `BREAKING CHANGE` 或 `type!:` | major，如 `1.2.3` → `2.0.0` |
-| 提交中出现 `feat:` | minor，如 `1.2.3` → `1.3.0` |
-| 其余提交（`fix:`、`chore:`、无法识别的标题等） | patch，如 `1.2.3` → `1.2.4` |
-| 提交标题为 `release: 2.5.0` | 强制使用 `2.5.0` |
-
-一次 push 只发布**最终提交**的版本：即使本地连续提交了 2.1～2.5 再一起推送，也只会发布 `2.5.0`，不会补发中间版本。若算出的版本号已被占用，会自动递增 patch 后发布。
-
-- 单个工作流配置：`.github/workflows/release.yml`
-- 版本变更记录：[Releases](https://github.com/ToroSamy/TorosamyElevator/releases)（发行说明由 GitHub 按提交自动生成）
-
 ## 开源协议
 
 本项目使用 [GPL-3.0](LICENSE) 协议开源。

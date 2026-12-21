@@ -26,11 +26,11 @@ class UpElevatorListener :Listener{
         if (!player.hasPermission("torosamyElevator.use")) return
         if (ConfigUtil.mainConfig.disablePlayers.contains(player.name)) return
         
-        if (TorosamyElevator.residenceEnabled) {
+        if (TorosamyElevator.getInstance().residence()) {
             val residence = ResidenceApi.getResidenceManager().getByLoc(location)
             if (residence != null) {
                 val perms: ResidencePermissions = residence.permissions
-                if (!perms.playerHas(player.name, "torosamyelevator", true)) {
+                if (!perms.playerHas(player.name, "TorosamyElevator", true)) {
                     return
                 }
             }

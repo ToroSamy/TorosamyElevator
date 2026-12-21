@@ -14,15 +14,14 @@ import org.bukkit.plugin.java.JavaPlugin
 class TorosamyElevator : JavaPlugin() {
 
     companion object{
-        lateinit var plugin: TorosamyElevator
-        var residenceEnabled: Boolean = false
+        private lateinit var instance: TorosamyElevator
+        fun getInstance():TorosamyElevator = instance
     }
     override fun onEnable() {
-        plugin = this
+        instance = this
 
         if (server.pluginManager.isPluginEnabled("Residence")) {
-            residenceEnabled = true
-            FlagPermissions.addFlag("torosamyelevator")
+            FlagPermissions.addFlag("TorosamyElevator")
         }
         
         ConfigUtil.initConfig()
@@ -31,13 +30,17 @@ class TorosamyElevator : JavaPlugin() {
         CommandUtil.registerCommand()
         ListenerUtil.registerListener()
 
-        Bukkit.getConsoleSender().sendMessage(MessageUtil.format("&b[服务器娘]&a插件 &eTorosamyElevator &a成功开启喵~"))
-        Bukkit.getConsoleSender().sendMessage(MessageUtil.format("&b[服务器娘]&a作者 &eTorosamy|yweiyang"))
+        Bukkit.getConsoleSender().sendMessage(MessageUtil.component("&b[服务器娘]&a插件 &eTorosamyElevator &a成功开启喵~"))
+        Bukkit.getConsoleSender().sendMessage(MessageUtil.component("&b[服务器娘]&a作者 &eTorosamy|yweiyang"))
     }
 
     override fun onDisable() {
         ConfigUtil.saveConfig()
-        Bukkit.getConsoleSender().sendMessage(MessageUtil.format("&b[服务器娘]&c插件 &eTorosamyElevator &c成功关闭喵~"))
-        Bukkit.getConsoleSender().sendMessage(MessageUtil.format("&b[服务器娘]&c作者 &eTorosamy|yweiyang"))
+        Bukkit.getConsoleSender().sendMessage(MessageUtil.component("&b[服务器娘]&c插件 &eTorosamyElevator &c成功关闭喵~"))
+        Bukkit.getConsoleSender().sendMessage(MessageUtil.component("&b[服务器娘]&c作者 &eTorosamy|yweiyang"))
+    }
+
+    fun residence(): Boolean {
+        return server.pluginManager.isPluginEnabled("Residence")
     }
 }
